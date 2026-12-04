@@ -1,0 +1,264 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* fond quasi noir teinté violet : fait ressortir le néon */
+  --color-bg: #07050f;
+  --color-surface: #0d0a1a;
+  --color-surface-2: #151127;
+  --color-line: #2a2147;
+  --color-fg: #f1ecff;
+  --color-muted: #9a93b8;
+
+  /* néons : rose vif → violet → bleu */
+  --color-neon-pink: #ff2d95;
+  --color-neon-violet: #a742ff;
+  --color-neon-blue: #2f7dff;
+  --color-pink: #ff4fb0;
+  --color-violet: #c77dff;
+  --color-blue: #4cc9ff;
+  --color-primary: #c77dff;
+  --color-accent: #4cc9ff;
+  --color-warn: #d29922;
+  --color-string: #a5d6ff;
+  --color-key: #ff7b72;
+
+  /* séries des graphiques (palette validée sur la surface sombre) */
+  --color-ok: #2f9bff;
+  --color-late: #ff4fb0;
+  --color-success: #3fb950;
+  --color-danger: #ff6b6b;
+
+  --animate-blink: blink 1s steps(1) infinite;
+
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
+:root {
+  color-scheme: dark;
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  color: var(--color-fg);
+  background-color: var(--color-bg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+/* ---------- Effets néon (LED de club) ---------- */
+
+@property --neon-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes neon-spin {
+  to {
+    --neon-angle: 360deg;
+  }
+}
+
+@keyframes neon-flow {
+  to {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes neon-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.25);
+  }
+}
+
+/* Fond en dégradé ; le halo et le défilement ne s'allument qu'au survol (boutons, curseurs) */
+@utility bg-brand {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-neon-pink),
+    var(--color-neon-violet),
+    var(--color-neon-blue),
+    var(--color-neon-violet),
+    var(--color-neon-pink)
+  );
+  background-size: 200% 100%;
+  transition:
+    box-shadow 0.3s,
+    filter 0.3s;
+  &:hover {
+    animation:
+      neon-flow 4s linear infinite,
+      neon-pulse 2.4s ease-in-out infinite;
+    box-shadow:
+      0 0 10px color-mix(in srgb, var(--color-neon-pink) 70%, transparent),
+      0 0 26px color-mix(in srgb, var(--color-neon-violet) 55%, transparent),
+      0 0 48px color-mix(in srgb, var(--color-neon-blue) 40%, transparent);
+  }
+}
+
+/* Texte en dégradé ; il brille et défile seulement au survol */
+@utility text-brand {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-neon-pink),
+    var(--color-neon-violet),
+    var(--color-neon-blue),
+    var(--color-neon-violet),
+    var(--color-neon-pink)
+  );
+  background-size: 200% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  transition: filter 0.3s;
+  &:hover {
+    animation: neon-flow 4s linear infinite;
+    filter: drop-shadow(0 0 6px color-mix(in srgb, var(--color-neon-pink) 75%, transparent))
+      drop-shadow(0 0 16px color-mix(in srgb, var(--color-neon-violet) 60%, transparent));
+  }
+}
+
+/* Léger halo derrière un texte blanc (titre principal) */
+@utility neon-text {
+  text-shadow: 0 0 18px color-mix(in srgb, var(--color-neon-violet) 35%, transparent);
+}
+
+/* Bordure LED qui tourne en permanence + halo (fenêtres principales) */
+@utility neon-border {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    conic-gradient(
+        from var(--neon-angle),
+        var(--color-neon-pink),
+        var(--color-neon-violet),
+        var(--color-neon-blue),
+        var(--color-neon-violet),
+        var(--color-neon-pink)
+      )
+      border-box;
+  animation: neon-spin 6s linear infinite;
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--color-neon-pink) 35%, transparent),
+    0 0 42px color-mix(in srgb, var(--color-neon-violet) 30%, transparent),
+    0 0 80px color-mix(in srgb, var(--color-neon-blue) 20%, transparent);
+}
+
+/* Bordure violette discrète, qui s'allume en LED au survol (cartes) */
+@utility border-brand-hover {
+  border-color: color-mix(in srgb, var(--color-neon-violet) 30%, transparent);
+  transition: box-shadow 0.3s;
+  &:hover {
+    border-color: transparent;
+    background:
+      linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+      conic-gradient(
+          from var(--neon-angle),
+          var(--color-neon-pink),
+          var(--color-neon-violet),
+          var(--color-neon-blue),
+          var(--color-neon-violet),
+          var(--color-neon-pink)
+        )
+        border-box;
+    animation: neon-spin 3s linear infinite;
+    box-shadow:
+      0 0 16px color-mix(in srgb, var(--color-neon-pink) 45%, transparent),
+      0 0 40px color-mix(in srgb, var(--color-neon-violet) 35%, transparent);
+  }
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  /* grille discrète façon éditeur */
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-line) 55%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-line) 55%, transparent) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: -1px -1px;
+  background-attachment: fixed;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at top, transparent 0%, var(--color-bg) 70%);
+}
+
+/* Lumières d'ambiance de club : spots rose, violet et bleu */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(40vw 40vw at 8% 12%, color-mix(in srgb, var(--color-neon-pink) 22%, transparent), transparent 70%),
+    radial-gradient(45vw 45vw at 95% 35%, color-mix(in srgb, var(--color-neon-blue) 20%, transparent), transparent 70%),
+    radial-gradient(50vw 40vw at 50% 105%, color-mix(in srgb, var(--color-neon-violet) 22%, transparent), transparent 70%);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ---------- Formulaires et fenêtres ---------- */
+
+@utility field {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid var(--color-line);
+  background-color: var(--color-surface-2);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--color-fg);
+  &::placeholder {
+    color: var(--color-muted);
+  }
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 25%, transparent);
+  }
+}
+
+input[type="date"] {
+  color-scheme: dark;
+}
+
+dialog::backdrop {
+  background: color-mix(in srgb, var(--color-bg) 75%, transparent);
+  backdrop-filter: blur(4px);
+}
